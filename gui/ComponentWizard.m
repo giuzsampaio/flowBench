@@ -33,9 +33,9 @@ classdef ComponentWizard < handle
         % Step 4 widgets
         reviewTable
 
-        % Tasha placeholder (Phase 2 adds real visuals)
+        % Tasha character
         tashaPanel
-        tashaLabel
+        tasha                   % TashaCharacter instance
     end
 
     methods
@@ -75,19 +75,13 @@ classdef ComponentWizard < handle
             obj.buildStep1();
             obj.buildStep2();
             obj.buildStep4();
+            obj.tabGroup.SelectionChangedFcn = @(~,evt) obj.onTabChanged(evt);
 
-            % --- Tasha area (placeholder for Phase 2) ---
-            obj.tashaPanel = uipanel(mainGrid, 'BorderType', 'none');
+            % --- Tasha character ---
+            obj.tashaPanel = uipanel(mainGrid, 'BorderType', 'line');
             obj.tashaPanel.Layout.Row = 2;
-            tashaGrid = uigridlayout(obj.tashaPanel, ...
-                'RowHeight', {'1x'}, ...
-                'ColumnWidth', {50, '1x'}, ...
-                'Padding', [5 5 5 5]);
-            uilabel(tashaGrid, 'Text', char(9733), 'FontSize', 24, ...
-                'HorizontalAlignment', 'center');
-            obj.tashaLabel = uilabel(tashaGrid, ...
-                'Text', 'Tasha: "Welcome! Let me help you set up this component."', ...
-                'FontAngle', 'italic', 'WordWrap', 'on');
+            obj.tasha = TashaCharacter(obj.tashaPanel);
+            obj.tasha.say('Welcome! Let me help you set up this component.');
 
             % --- Buttons ---
             btnGrid = uigridlayout(mainGrid, ...
@@ -220,6 +214,24 @@ classdef ComponentWizard < handle
         % =============================================================
         %  Callbacks
         % =============================================================
+        function onTabChanged(obj, evt)
+            tabTitle = evt.NewValue.Title;
+            switch tabTitle
+                case '1. What is this?'
+                    obj.tasha.setPose('thinking');
+                    obj.tasha.say('Search for your component or browse the categories.');
+                case '2. What size?'
+                    obj.tasha.setPose('pointing');
+                    obj.tasha.say('Pick a pipe size and schedule. I''ll fill in the dimensions.');
+                case '4. Review'
+                    obj.tasha.setPose('neutral');
+                    obj.tasha.say('Review the settings below. Edit anything that needs adjusting.');
+            end
+            if obj.tasha.isCuriositiesEnabled()
+                obj.tasha.showFact();
+            end
+        end
+
         function onSearchChanged(obj)
             query = obj.searchField.Value;
             if strlength(query) < 2
@@ -269,7 +281,8 @@ classdef ComponentWizard < handle
             if isfield(entry, 'notes') && ~isempty(entry.notes)
                 msg = sprintf('%s\nTip: %s', msg, entry.notes);
             end
-            obj.tashaLabel.Text = msg;
+            obj.tasha.setPose('excited');
+            obj.tasha.say(msg);
 
             if ~isempty(obj.component) && isfield(entry, 'presets') && isstruct(entry.presets)
                 fnames = fieldnames(entry.presets);
