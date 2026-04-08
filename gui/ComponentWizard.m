@@ -43,6 +43,9 @@ classdef ComponentWizard < handle
         % Tasha character
         tashaPanel
         tasha                   % TashaCharacter instance
+
+        llmClient               % LLMClient instance
+        llmButton               % "Ask AI" button (shown on no-match)
     end
 
     methods
@@ -52,6 +55,7 @@ classdef ComponentWizard < handle
             obj.network   = network;
             obj.advisor   = ComponentAdvisor();
             obj.catalog   = ManufacturerCatalog();
+            obj.llmClient = LLMClient();
 
             obj.buildUI();
             obj.populateReview();
@@ -116,7 +120,7 @@ classdef ComponentWizard < handle
             tab = uitab(obj.tabGroup, 'Title', '1. What is this?');
 
             gl = uigridlayout(tab, ...
-                'RowHeight', {30, '1x'}, ...
+                'RowHeight', {30, '1x', 30}, ...
                 'ColumnWidth', {'1x', '1x'}, ...
                 'Padding', [10 10 10 10], ...
                 'RowSpacing', 8);
@@ -154,6 +158,14 @@ classdef ComponentWizard < handle
                 'ValueChangedFcn', @(~,~) obj.onBrowseSelected());
             obj.browseTree.Layout.Row = 2;
             obj.browseTree.Layout.Column = 2;
+
+            % Ask AI button (hidden by default)
+            obj.llmButton = uibutton(gl, ...
+                'Text', 'Ask AI Assistant...', ...
+                'Visible', 'off', ...
+                'ButtonPushedFcn', @(~,~) obj.onAskLLM());
+            obj.llmButton.Layout.Row = 3;
+            obj.llmButton.Layout.Column = [1 2];
         end
 
         % =============================================================
@@ -296,8 +308,12 @@ classdef ComponentWizard < handle
             if isempty(hits)
                 obj.searchResultsList.Items     = {'No matches found'};
                 obj.searchResultsList.ItemsData = {''};
+                if obj.llmClient.isConfigured()
+                    obj.llmButton.Visible = 'on';
+                end
                 return
             end
+            obj.llmButton.Visible = 'off';
             items = cell(1, numel(hits));
             data  = cell(1, numel(hits));
             for k = 1:numel(hits)
@@ -507,6 +523,45 @@ classdef ComponentWizard < handle
                 obj.tasha.setPose('excited');
                 obj.tasha.say(sprintf('Found %d data points for %s %s.', height(data), mfr, model));
             end
+        end
+
+        function onAskLLM(obj)
+            query = obj.searchField.Value;
+            if isempty(query)
+                return
+            end
+
+            obj.tasha.setPose('thinking');
+            obj.tasha.say('Let me ask the AI assistant...');
+            drawnow;
+
+            response = obj.llmClient.ask(query);
+            if isempty(response)
+                obj.tasha.say('Sorry, the AI assistant didn''t respond. Try different keywords.');
+                return
+            end
+
+            % Try to parse as JSON
+            try
+                entry = jsondecode(response);
+                if isfield(entry, 'component') && isfield(entry, 'description')
+                    item = sprintf('[%s] %s (AI suggestion)', entry.component, entry.description);
+                    if ~isfield(entry, 'keywords'), entry.keywords = {}; end
+                    if ~isfield(entry, 'notes'), entry.notes = ''; end
+                    if ~isfield(entry, 'category'), entry.category = ''; end
+                    if ~isfield(entry, 'presets'), entry.presets = struct(); end
+                    obj.searchResultsList.Items     = {item};
+                    obj.searchResultsList.ItemsData = {jsonencode(entry)};
+                    obj.tasha.setPose('excited');
+                    obj.tasha.say(sprintf('The AI suggests: %s', entry.description));
+                else
+                    obj.tasha.say(sprintf('AI response: %s', response));
+                end
+            catch
+                obj.tasha.say(sprintf('AI suggestion: %s', response));
+            end
+
+            obj.llmButton.Visible = 'off';
         end
     end
 end
