@@ -17,6 +17,7 @@ classdef ComponentWizard < handle
 
     properties (Access = private)
         advisor                 % ComponentAdvisor instance
+        catalog                 % ManufacturerCatalog instance
         tabGroup                % uitabgroup for wizard steps
 
         % Step 1 widgets
@@ -29,6 +30,12 @@ classdef ComponentWizard < handle
         scheduleDropdown
         materialDropdown
         pipePreviewLabel
+
+        % Step 3 widgets
+        catalogCategoryDropdown
+        catalogMfrDropdown
+        catalogModelDropdown
+        catalogPreviewTable
 
         % Step 4 widgets
         reviewTable
@@ -44,6 +51,7 @@ classdef ComponentWizard < handle
             obj.link      = link;
             obj.network   = network;
             obj.advisor   = ComponentAdvisor();
+            obj.catalog   = ManufacturerCatalog();
 
             obj.buildUI();
             obj.populateReview();
@@ -74,6 +82,7 @@ classdef ComponentWizard < handle
 
             obj.buildStep1();
             obj.buildStep2();
+            obj.buildStep3();
             obj.buildStep4();
             obj.tabGroup.SelectionChangedFcn = @(~,evt) obj.onTabChanged(evt);
 
@@ -195,6 +204,48 @@ classdef ComponentWizard < handle
         end
 
         % =============================================================
+        %  Step 3: Manufacturer Catalog
+        % =============================================================
+        function buildStep3(obj)
+            tab = uitab(obj.tabGroup, 'Title', '3. Which product?');
+
+            gl = uigridlayout(tab, ...
+                'RowHeight', {30, 30, 30, '1x'}, ...
+                'ColumnWidth', {120, '1x'}, ...
+                'Padding', [10 10 10 10], ...
+                'RowSpacing', 8);
+
+            % Category
+            uilabel(gl, 'Text', 'Category:');
+            cats = obj.catalog.listCategories();
+            obj.catalogCategoryDropdown = uidropdown(gl, ...
+                'Items', cats, ...
+                'ValueChangedFcn', @(~,~) obj.onCatalogCategoryChanged());
+
+            % Manufacturer
+            uilabel(gl, 'Text', 'Manufacturer:');
+            obj.catalogMfrDropdown = uidropdown(gl, ...
+                'Items', {}, ...
+                'ValueChangedFcn', @(~,~) obj.onCatalogMfrChanged());
+
+            % Model
+            uilabel(gl, 'Text', 'Model:');
+            obj.catalogModelDropdown = uidropdown(gl, ...
+                'Items', {}, ...
+                'ValueChangedFcn', @(~,~) obj.onCatalogModelChanged());
+
+            % Preview table
+            obj.catalogPreviewTable = uitable(gl, ...
+                'ColumnName', {});
+            obj.catalogPreviewTable.Layout.Row = 4;
+            obj.catalogPreviewTable.Layout.Column = [1 2];
+
+            if ~isempty(cats)
+                obj.onCatalogCategoryChanged();
+            end
+        end
+
+        % =============================================================
         %  Step 4: Review & Confirm
         % =============================================================
         function buildStep4(obj)
@@ -223,6 +274,9 @@ classdef ComponentWizard < handle
                 case '2. What size?'
                     obj.tasha.setPose('pointing');
                     obj.tasha.say('Pick a pipe size and schedule. I''ll fill in the dimensions.');
+                case '3. Which product?'
+                    obj.tasha.setPose('pointing');
+                    obj.tasha.say('Browse manufacturer catalogs to import product data.');
                 case '4. Review'
                     obj.tasha.setPose('neutral');
                     obj.tasha.say('Review the settings below. Edit anything that needs adjusting.');
@@ -421,6 +475,38 @@ classdef ComponentWizard < handle
         function onCancel(obj)
             obj.confirmed = false;
             delete(obj.fig);
+        end
+
+        function onCatalogCategoryChanged(obj)
+            cat = obj.catalogCategoryDropdown.Value;
+            mfrs = obj.catalog.listManufacturers(cat);
+            obj.catalogMfrDropdown.Items = mfrs;
+            if ~isempty(mfrs)
+                obj.onCatalogMfrChanged();
+            end
+        end
+
+        function onCatalogMfrChanged(obj)
+            cat = obj.catalogCategoryDropdown.Value;
+            mfr = obj.catalogMfrDropdown.Value;
+            models = obj.catalog.getModels(cat, mfr);
+            obj.catalogModelDropdown.Items = models;
+            if ~isempty(models)
+                obj.onCatalogModelChanged();
+            end
+        end
+
+        function onCatalogModelChanged(obj)
+            cat   = obj.catalogCategoryDropdown.Value;
+            mfr   = obj.catalogMfrDropdown.Value;
+            model = obj.catalogModelDropdown.Value;
+            data  = obj.catalog.getData(cat, mfr, model);
+            if ~isempty(data) && istable(data)
+                obj.catalogPreviewTable.Data = data;
+                obj.catalogPreviewTable.ColumnName = data.Properties.VariableNames;
+                obj.tasha.setPose('excited');
+                obj.tasha.say(sprintf('Found %d data points for %s %s.', height(data), mfr, model));
+            end
         end
     end
 end
