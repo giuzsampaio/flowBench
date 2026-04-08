@@ -39,6 +39,8 @@ classdef FlowLink < handle
 
     properties (Dependent)
         isConnected     % True if both nodeFromID and nodeToID are set
+        fromNodeID      % Alias for nodeFromID (used by solver)
+        toNodeID        % Alias for nodeToID   (used by solver)
     end
 
     events
@@ -79,6 +81,20 @@ classdef FlowLink < handle
 
         function val = get.isConnected(obj)
             val = ~isempty(obj.nodeFromID) && ~isempty(obj.nodeToID);
+        end
+
+        function val = get.fromNodeID(obj)
+            val = obj.nodeFromID;
+        end
+        function set.fromNodeID(obj, val)
+            obj.nodeFromID = val;
+        end
+
+        function val = get.toNodeID(obj)
+            val = obj.nodeToID;
+        end
+        function set.toNodeID(obj, val)
+            obj.nodeToID = val;
         end
 
         % ----------------------------------------------------------------

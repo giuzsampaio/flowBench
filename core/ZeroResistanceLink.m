@@ -56,7 +56,7 @@ classdef ZeroResistanceLink < FlowLink
 
             % Fluid properties
             rho = fluid.density(P, T);
-            mu  = fluid.viscosity(P, T);
+            mu  = fluid.viscosity(T);
 
             % Velocity (for component loss evaluation)
             if obj.area > 0

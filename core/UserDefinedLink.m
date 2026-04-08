@@ -62,7 +62,7 @@ classdef UserDefinedLink < FlowLink
 
             % Fluid properties for velocity and Re
             rho = fluid.density(P, T);
-            mu  = fluid.viscosity(P, T);
+            mu  = fluid.viscosity(T);
 
             if obj.area > 0
                 V = mdotEff / (rho * obj.area);

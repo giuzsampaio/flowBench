@@ -56,7 +56,7 @@ classdef StandardLink < FlowLink
 
             % Fluid properties at upstream conditions
             rho = fluid.density(P, T);
-            mu  = fluid.viscosity(P, T);
+            mu  = fluid.viscosity(T);
 
             % Bulk velocity
             V = mdotEff / (rho * obj.area);

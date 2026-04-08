@@ -103,7 +103,7 @@ classdef CardPassageLink < FlowLink
 
             % Fluid properties
             rho = fluid.density(P, T);
-            mu  = fluid.viscosity(P, T);
+            mu  = fluid.viscosity(T);
 
             Dh = obj.diameter;
             Ac = obj.area;

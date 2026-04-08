@@ -68,7 +68,17 @@ classdef SteadySolver < handle
             fluid = net.fluid;
 
             nodeIDs = net.getNodeIDs();
-            linkIDs = net.getLinkIDs();
+            allLinkIDs = net.getLinkIDs();
+
+            % Exclude half-connected links (e.g. orphaned component links)
+            linkIDs = {};
+            for kk = 1:numel(allLinkIDs)
+                lnk = net.getLink(allLinkIDs{kk});
+                if lnk.isConnected
+                    linkIDs{end+1} = allLinkIDs{kk}; %#ok<AGROW>
+                end
+            end
+
             nNodes  = numel(nodeIDs);
             nLinks  = numel(linkIDs);
 
@@ -306,15 +316,14 @@ classdef SteadySolver < handle
                 linkDP(lid)   = P_vec(fi) - P_vec(ti);
 
                 % Velocity, Re, Mach
-                D = 0.01;  % default diameter
-                geom = [];
-                if ~isempty(link.component)
-                    geom = link.component.geometry;
-                elseif isprop(link, 'geometry')
-                    geom = link.geometry;
+                D = link.diameter;
+                if ~isempty(link.component) && isstruct(link.component.geometry) ...
+                        && isfield(link.component.geometry, 'diameter') ...
+                        && link.component.geometry.diameter > 0
+                    D = link.component.geometry.diameter;
                 end
-                if isstruct(geom) && isfield(geom, 'diameter') && ~isnan(geom.diameter) && geom.diameter > 0
-                    D = geom.diameter;
+                if D <= 0
+                    D = 0.01;
                 end
 
                 A_cross = pi / 4 * D^2;

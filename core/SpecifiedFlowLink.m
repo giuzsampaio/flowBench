@@ -56,7 +56,7 @@ classdef SpecifiedFlowLink < FlowLink
 
             % Fluid properties for bookkeeping
             rho = fluid.density(P, T);
-            mu  = fluid.viscosity(P, T);
+            mu  = fluid.viscosity(T);
 
             mdotSpec = obj.specifiedMassFlowRate;
             mdotEff  = abs(mdotSpec) / max(obj.multiplier, 1);
@@ -121,7 +121,7 @@ classdef SpecifiedFlowLink < FlowLink
             if ~isempty(obj.component) && isvalid(obj.component)
                 obj.computeArea();
                 rho = fluid.density(P, T);
-                mu  = fluid.viscosity(P, T);
+                mu  = fluid.viscosity(T);
                 mdotEff = abs(mdotSpec) / max(obj.multiplier, 1);
                 if obj.area > 0 && rho > 0
                     V = mdotEff / (rho * obj.area);

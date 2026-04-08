@@ -200,20 +200,19 @@ classdef FlowBenchApp < handle
                     return
                 end
 
-                % Run solver (if available)
-                try
-                    solver = FlowSolver(obj.network);
-                    solver.solve();
-                    obj.updateStatusBar('Solver converged');
-                catch solverErr
-                    if contains(solverErr.identifier, 'Undefined')
-                        obj.updateStatusBar('Solver not yet implemented');
-                        uialert(obj.fig, ...
-                            'The FlowSolver class is not yet available.', ...
-                            'Solver Unavailable');
-                    else
-                        rethrow(solverErr);
-                    end
+                % Run solver
+                solver = SteadySolver(obj.network);
+                results = solver.solve();
+
+                obj.network.results  = results;
+                obj.network.isSolved = true;
+
+                if solver.converged
+                    obj.updateStatusBar(sprintf( ...
+                        'Solver converged in %d iterations', solver.iterations));
+                else
+                    obj.updateStatusBar(sprintf( ...
+                        'Solver did NOT converge after %d iterations', solver.iterations));
                 end
 
                 % Refresh canvas to show results
@@ -1300,6 +1299,7 @@ classdef FlowBenchApp < handle
 
             try
                 obj.network = FlowNetwork();
+                obj.network.fluid = FluidDatabase.get('Air');
             catch
                 % FlowNetwork class not yet available; use lightweight proxy
                 obj.network = FlowBenchApp.createNetworkProxy();

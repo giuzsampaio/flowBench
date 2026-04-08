@@ -683,6 +683,8 @@ classdef NetworkCanvas < handle
 
         function createConnection(obj, fromNodeID, ~, toNodeID, ~)
             % createConnection  Create a link between two nodes in the network.
+            %   If either node has an orphaned component link (created at
+            %   placement time), reuse it instead of creating a bare link.
 
             net = obj.network;
             if isempty(net) || ~isvalid(net)
@@ -690,19 +692,36 @@ classdef NetworkCanvas < handle
             end
 
             try
-                % Create a new standard link
-                lnk = StandardLink();
-                lnk.nodeFromID = fromNodeID;
-                lnk.nodeToID   = toNodeID;
+                % Look for an orphaned (half-connected) component link
+                lnk = obj.findOrphanedComponentLink(net, fromNodeID);
+                if isempty(lnk)
+                    lnk = obj.findOrphanedComponentLink(net, toNodeID);
+                end
 
-                % Register with network
-                net.addLink(lnk);
-
-                % Register with nodes
-                fromNode = net.getNode(fromNodeID);
-                toNode   = net.getNode(toNodeID);
-                fromNode.addLink(lnk.id);
-                toNode.addLink(lnk.id);
+                if isempty(lnk)
+                    % No component link to reuse; create a plain link
+                    lnk = StandardLink();
+                    lnk.nodeFromID = fromNodeID;
+                    lnk.nodeToID   = toNodeID;
+                    net.addLink(lnk);
+                else
+                    % Reuse existing link: set the missing end
+                    if strcmp(lnk.nodeFromID, fromNodeID)
+                        lnk.nodeToID = toNodeID;
+                    elseif strcmp(lnk.nodeFromID, toNodeID)
+                        lnk.nodeToID = fromNodeID;
+                    else
+                        lnk.nodeFromID = fromNodeID;
+                        lnk.nodeToID   = toNodeID;
+                    end
+                    % Register the newly connected node
+                    if net.nodes.isKey(fromNodeID)
+                        net.nodes(fromNodeID).addLink(lnk.id);
+                    end
+                    if net.nodes.isKey(toNodeID)
+                        net.nodes(toNodeID).addLink(lnk.id);
+                    end
+                end
 
                 % Create undo command
                 app = obj.parentApp;
@@ -717,6 +736,27 @@ classdef NetworkCanvas < handle
             catch me
                 warning('NetworkCanvas:ConnectionFailed', ...
                     'Failed to create connection: %s', me.message);
+            end
+        end
+
+        function lnk = findOrphanedComponentLink(~, net, nodeID)
+            % findOrphanedComponentLink  Find a half-connected link with a
+            %   component on this node (only one end connected).
+            lnk = [];
+            try
+                node = net.getNode(nodeID);
+            catch
+                return
+            end
+            for j = 1:numel(node.connectedLinkIDs)
+                try
+                    candidate = net.getLink(char(node.connectedLinkIDs(j)));
+                    if ~isempty(candidate.component) && ~candidate.isConnected
+                        lnk = candidate;
+                        return
+                    end
+                catch
+                end
             end
         end
 
@@ -745,6 +785,9 @@ classdef NetworkCanvas < handle
                 node.boundaryT = 293.15;  % 20 C
             end
 
+            % Add node to network first so addLink can find it
+            net.addNode(node);
+
             % Create the link with component (if applicable)
             linkStructs = {};
             if ~strcmp(componentType, 'BoundaryNode') && ~strcmp(componentType, 'GenericNode')
@@ -758,12 +801,12 @@ classdef NetworkCanvas < handle
                     % Component class not available; use generic
                 end
 
+                % Attach one end to this node so the canvas can find the
+                % component for drawing and port detection
+                lnk.nodeFromID = node.id;
                 net.addLink(lnk);
                 linkStructs = {lnk.toStruct()};
             end
-
-            % Add node to network
-            net.addNode(node);
 
             % Create undo command
             app = obj.parentApp;

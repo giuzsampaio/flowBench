@@ -617,24 +617,30 @@ classdef MultiTool < handle
                 return
             end
 
-            fig = ancestor(obj.canvas.ax, 'figure');
-
-            % Try to get element as node
-            isNode = true;
+            % Try to get element as link first (links have components)
+            isLink = false;
             try
-                element = net.getNode(elementID);
+                element = net.getLink(elementID);
+                isLink = true;
             catch
-                isNode = false;
                 try
-                    element = net.getLink(elementID);
+                    element = net.getNode(elementID);
                 catch
                     return
                 end
             end
 
-            % Create property dialog figure
-            dlgFig = uifigure('Name', sprintf('Properties: %s', elementID), ...
-                'Position', [200 200 400 500], ...
+            % For links with a component, use the tabbed PropertyDialog
+            if isLink && ~isempty(element.component) && isvalid(element.component)
+                PropertyDialog(element.component, net);
+                return
+            end
+
+            % For nodes (or links without components), show editable properties
+            editableProps = obj.getEditableProps(element, isLink);
+
+            dlgFig = uifigure('Name', sprintf('Properties: %s', element.name), ...
+                'Position', [200 200 420 500], ...
                 'Resize', 'on');
 
             gl = uigridlayout(dlgFig, ...
@@ -642,35 +648,27 @@ classdef MultiTool < handle
                 'RowHeight', {'1x', 35}, ...
                 'Padding', [10 10 10 10]);
 
-            % Property table
-            propNames = properties(element);
-            nProps = numel(propNames);
+            nProps = numel(editableProps);
             tableData = cell(nProps, 2);
             for k = 1:nProps
-                tableData{k, 1} = propNames{k};
+                pn = editableProps{k};
+                tableData{k, 1} = pn;
                 try
-                    val = element.(propNames{k});
-                    if isnumeric(val)
-                        if isscalar(val)
-                            tableData{k, 2} = num2str(val);
-                        else
-                            tableData{k, 2} = mat2str(val);
-                        end
+                    val = element.(pn);
+                    if isnumeric(val) && isscalar(val)
+                        tableData{k, 2} = num2str(val, '%.6g');
+                    elseif isnumeric(val)
+                        tableData{k, 2} = mat2str(val);
                     elseif ischar(val)
                         tableData{k, 2} = val;
-                    elseif isstring(val)
-                        tableData{k, 2} = strjoin(val, ', ');
                     elseif islogical(val)
-                        if val
-                            tableData{k, 2} = 'true';
-                        else
-                            tableData{k, 2} = 'false';
-                        end
+                        if val, tableData{k, 2} = 'true';
+                        else,   tableData{k, 2} = 'false'; end
                     else
-                        tableData{k, 2} = class(val);
+                        tableData{k, 2} = '';
                     end
                 catch
-                    tableData{k, 2} = '(error)';
+                    tableData{k, 2} = '';
                 end
             end
 
@@ -678,15 +676,29 @@ classdef MultiTool < handle
                 'Data', tableData, ...
                 'ColumnName', {'Property', 'Value'}, ...
                 'ColumnEditable', [false, true], ...
-                'ColumnWidth', {150, 200});
+                'ColumnWidth', {170, 200});
             tbl.Layout.Row = 1;
 
-            % Apply button
             applyBtn = uibutton(gl, ...
                 'Text', 'Apply', ...
                 'ButtonPushedFcn', @(~,~) obj.applyPropertyChanges(...
-                    element, isNode, tbl, propNames, dlgFig));
+                    element, ~isLink, tbl, editableProps, dlgFig));
             applyBtn.Layout.Row = 2;
+        end
+
+        function props = getEditableProps(~, element, isLink)
+            % getEditableProps  Return user-facing property names for an element.
+
+            if isLink
+                props = {'name', 'diameter', 'length', 'roughness', 'multiplier'};
+            else
+                % Node
+                props = {'name', 'isBoundary', 'boundaryP', 'boundaryT', ...
+                         'pressure', 'temperature', 'heatGeneration', 'massGeneration'};
+            end
+            % Filter to only properties that actually exist on the object
+            allProps = properties(element);
+            props = props(ismember(props, allProps));
         end
 
         function applyPropertyChanges(obj, element, isNode, tbl, propNames, dlgFig)
@@ -705,30 +717,25 @@ classdef MultiTool < handle
                     continue
                 end
 
-                % Attempt to convert the string to the appropriate type
                 try
                     if isnumeric(oldVal)
-                        newVal = str2num(newValStr); %#ok<ST2NM>
-                        if isempty(newVal)
-                            continue
-                        end
+                        newVal = str2double(newValStr);
+                        if isnan(newVal), continue; end
                     elseif islogical(oldVal)
                         newVal = strcmpi(newValStr, 'true') || strcmp(newValStr, '1');
                     elseif ischar(oldVal)
                         newVal = newValStr;
                     else
-                        continue  % Skip non-editable types
+                        continue
                     end
                 catch
                     continue
                 end
 
-                % Check if value actually changed
                 if isequal(oldVal, newVal)
                     continue
                 end
 
-                % Create undo command and apply
                 if ~isempty(app) && isvalid(app) && ...
                         ~isempty(app.undoManager) && isvalid(app.undoManager)
                     if isNode
@@ -746,7 +753,6 @@ classdef MultiTool < handle
 
             obj.canvas.refresh();
 
-            % Close dialog
             if isvalid(dlgFig)
                 close(dlgFig);
             end

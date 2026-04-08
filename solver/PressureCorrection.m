@@ -273,7 +273,17 @@ classdef PressureCorrection < handle
             % REBUILDTOPOLOGY  Cache node/link IDs and boundary flags.
 
             obj.nodeIDs_ = obj.network.getNodeIDs();
-            obj.linkIDs_ = obj.network.getLinkIDs();
+
+            % Filter to only fully connected links
+            allLinkIDs = obj.network.getLinkIDs();
+            obj.linkIDs_ = {};
+            for kk = 1:numel(allLinkIDs)
+                lnk = obj.network.getLink(allLinkIDs{kk});
+                if lnk.isConnected
+                    obj.linkIDs_{end+1} = allLinkIDs{kk};
+                end
+            end
+
             obj.nNodes_  = numel(obj.nodeIDs_);
             obj.nLinks_  = numel(obj.linkIDs_);
             obj.nodeIdx_ = containers.Map(obj.nodeIDs_, num2cell(1:obj.nNodes_));
