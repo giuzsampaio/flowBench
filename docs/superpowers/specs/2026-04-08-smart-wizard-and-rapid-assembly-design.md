@@ -52,9 +52,14 @@ Each step is skippable. The wizard remembers which steps the user tends to skip 
 - Facts are 2-4 sentences about fluid mechanics, heat transfer, thermodynamics, or the scientists behind the equations
 - Random selection without repeats until the pool is exhausted, then reshuffles
 - 80-100 facts stored in `data/tasha_facts.json`
-- Facts are categorized in the JSON (friction, valves, pumps, heat transfer, thermodynamics, scientists, curiosities) for potential future use, but the wizard does not filter by category -- purely random
+- Facts are categorized in the JSON for potential future use, but the wizard does not filter by category -- purely random selection
+- **Categories and approximate distribution:**
+  - `engineering` (~50%) -- fluid mechanics, heat transfer, thermodynamics, scientist stories
+  - `funny` (~20%) -- relatable humor about engineering life, coffee, meetings, units
+  - `random_trivia` (~20%) -- surprising real-world facts unrelated to engineering
+  - `edgy` (~10%) -- playful roasts and cheeky observations; kept rare so they land as surprises
 
-**Example facts:**
+**Example engineering facts:**
 
 > "Osborne Reynolds never actually drew the famous 'Reynolds number' diagram. His 1883 experiment used dye injection in glass tubes at the University of Manchester -- he described the transition from smooth to chaotic flow, but the dimensionless number bearing his name was formalized by Arnold Sommerfeld in 1908, 25 years later."
 
@@ -67,6 +72,34 @@ Each step is skippable. The wizard remembers which steps the user tends to skip 
 > "Liquid helium-4 below 2.17 K becomes a superfluid with zero viscosity. It can climb the walls of its container and escape. If you stirred a cup of superfluid helium, it would spin forever."
 
 > "Henri Pitot invented the Pitot tube in 1732 to measure the flow of the Seine river in Paris. He proved that the prevailing theory of the time -- that water flows faster at the bottom of a river -- was completely wrong."
+
+**Example funny facts:**
+
+> "Research suggests that replacing your morning coffee with green tea can reduce your overall happiness by up to 20%. Tasha does not endorse this lifestyle change."
+
+> "The International Bureau of Weights and Measures quietly redefined the kilogram in 2019 because the original platinum-iridium cylinder in Paris had been gaining weight. Even fundamental constants have scope creep."
+
+> "An engineer, a physicist, and a mathematician were each asked to fence off the largest area with the least fence. The engineer made a circular fence. The physicist made a long straight line and declared 'I assume the fence is infinite.' The mathematician made a tiny fence around himself and said 'I define myself to be on the outside.'"
+
+> "If you've ever wondered whether your CFD mesh is fine enough, remember: the global weather model runs on a 9 km grid and still can't tell you if it'll rain on your barbecue this Saturday."
+
+**Example random trivia facts:**
+
+> "The rarest naturally occurring element on Earth is astatine. At any given moment, the entire Earth's crust contains roughly 0.07 grams (~7 x 10^-2 g) of it. It decays so fast that no one has ever seen it with the naked eye."
+
+> "Honey does not spoil. Archaeologists have found 3,000-year-old honey in Egyptian tombs that was still perfectly edible. Its low moisture content and acidic pH make it hostile to bacteria."
+
+> "A single bolt of lightning contains enough energy to toast about 100,000 slices of bread. Unfortunately, the delivery method remains impractical."
+
+> "Octopuses have three hearts, blue blood, and can edit their own RNA on the fly -- something no other animal is known to do. They are, arguably, better engineered than most of what comes through this wizard."
+
+**Example edgy facts (rare -- ~1 in 10):**
+
+> "The Great Pyramid of Giza contains roughly 2.3 million stone blocks totaling 6.1 million tonnes. You could rebuild about 20 PSV Eindhoven stadiums with that material. Not that it matters -- the Netherlands still has 0 World Cup titles. ;D"
+
+> "The imperial unit system is used by exactly three countries: the United States, Liberia, and Myanmar. In related news, the Mars Climate Orbiter crashed in 1999 because one team used metric and the other used imperial. NASA does not think this is funny."
+
+> "The average mechanical engineering textbook weighs 1.8 kg and costs approximately 180 euros. That's 100 euros per kilogram -- roughly the same price as high-grade saffron, and about as enjoyable to consume."
 
 Toggle state persists in user preferences across sessions.
 
