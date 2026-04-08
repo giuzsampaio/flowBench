@@ -373,6 +373,12 @@ classdef FlowBenchApp < handle
             uimenu(mModel, 'Text', '', 'Separator', 'on');
             obj.menuHandles.modelSummary       = uimenu(mModel, 'Text', 'Component &Summary',  'MenuSelectedFcn', @(~,~) obj.onComponentSummary());
             obj.menuHandles.modelNotes         = uimenu(mModel, 'Text', '&Notes...',           'MenuSelectedFcn', @(~,~) obj.onNotes());
+            uimenu(mModel, 'Text', 'Component Advisor', ...
+                'Separator', 'on');
+            uimenu(mModel, 'Text', '  Edit Library...', ...
+                'MenuSelectedFcn', @(~,~) AdvisorEditorDialog(ComponentAdvisor()));
+            uimenu(mModel, 'Text', '  Reload Library', ...
+                'MenuSelectedFcn', @(~,~) ComponentAdvisor().reload());
 
             % ============ ANALYZE ============
             mAnalyze = uimenu(f, 'Text', '&Analyze');
