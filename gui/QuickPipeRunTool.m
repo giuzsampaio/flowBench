@@ -28,6 +28,9 @@ classdef QuickPipeRunTool < handle
     methods
         function obj = QuickPipeRunTool(canvasHandle)
             obj.canvas = canvasHandle;
+            if ispref('FlowBench', 'canvasScale')
+                obj.canvasScale = getpref('FlowBench', 'canvasScale');
+            end
         end
 
         function onMouseDown(obj, worldPos, button, ~)

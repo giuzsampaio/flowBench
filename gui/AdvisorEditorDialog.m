@@ -139,9 +139,18 @@ classdef AdvisorEditorDialog < handle
             jsonPath = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
                 'data', 'component_advisor.json');
             jsonStr = jsonencode(entries);
-            fid = fopen(jsonPath, 'w');
-            fwrite(fid, jsonStr);
-            fclose(fid);
+            try
+                fid = fopen(jsonPath, 'w');
+                if fid == -1
+                    uialert(obj.fig, 'Could not write to file.', 'Save Failed');
+                    return
+                end
+                fwrite(fid, jsonStr);
+                fclose(fid);
+            catch e
+                uialert(obj.fig, sprintf('Save failed: %s', e.message), 'Error');
+                return
+            end
 
             obj.advisor.reload();
 

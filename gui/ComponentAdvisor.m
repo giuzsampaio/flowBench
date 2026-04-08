@@ -103,7 +103,15 @@ classdef ComponentAdvisor < handle
             fid = fopen(jsonPath, 'r');
             raw = fread(fid, '*char')';
             fclose(fid);
-            decoded = jsondecode(raw);
+            try
+                decoded = jsondecode(raw);
+            catch
+                warning('ComponentAdvisor:JSONError', 'Failed to parse component_advisor.json');
+                obj.entries = struct('keywords',{{}},'component','','presets',struct(),...
+                    'description','','notes','','category','');
+                obj.corpus = {''};
+                return
+            end
 
             nEntries = numel(decoded);
             obj.entries = repmat(struct('keywords',{{}},'component','','presets',struct(),...

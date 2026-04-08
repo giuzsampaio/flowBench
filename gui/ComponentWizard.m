@@ -56,6 +56,19 @@ classdef ComponentWizard < handle
             obj.advisor   = ComponentAdvisor();
             obj.catalog   = ManufacturerCatalog();
             obj.llmClient = LLMClient();
+            % Apply LLM preferences
+            if ispref('FlowBench', 'aiBackend')
+                backend = getpref('FlowBench', 'aiBackend');
+                obj.llmClient.setBackend(backend);
+                if strcmp(backend, 'azure')
+                    if ispref('FlowBench', 'azureEndpoint')
+                        obj.llmClient.setAzureEndpoint(getpref('FlowBench', 'azureEndpoint'));
+                    end
+                    if ispref('FlowBench', 'azureApiKey')
+                        obj.llmClient.setAzureApiKey(getpref('FlowBench', 'azureApiKey'));
+                    end
+                end
+            end
 
             obj.buildUI();
             obj.populateReview();
@@ -94,6 +107,9 @@ classdef ComponentWizard < handle
             obj.tashaPanel = uipanel(mainGrid, 'BorderType', 'line');
             obj.tashaPanel.Layout.Row = 2;
             obj.tasha = TashaCharacter(obj.tashaPanel);
+            if ispref('FlowBench', 'curiositiesEnabled')
+                obj.tasha.setCuriositiesEnabled(getpref('FlowBench', 'curiositiesEnabled'));
+            end
             obj.tasha.say('Welcome! Let me help you set up this component.');
 
             % --- Buttons ---

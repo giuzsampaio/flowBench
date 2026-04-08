@@ -824,13 +824,18 @@ classdef NetworkCanvas < handle
                 app.undoManager.execute(cmd);
             end
 
-            % Open Component Wizard if a component was created
+            % Open Component Wizard if a component was created and auto-open is enabled
             if exist('lnk', 'var') && ~isempty(lnk) && ~isempty(lnk.component)
-                try
-                    wizard = ComponentWizard(lnk.component, lnk, net);
-                    uiwait(wizard.fig);
-                catch
-                    % Wizard not available; skip silently
+                wizAutoVal = true;
+                if ispref('FlowBench', 'wizardAutoOpen')
+                    wizAutoVal = getpref('FlowBench', 'wizardAutoOpen');
+                end
+                if wizAutoVal
+                    try
+                        wizard = ComponentWizard(lnk.component, lnk, net);
+                        uiwait(wizard.fig);
+                    catch
+                    end
                 end
             end
 
