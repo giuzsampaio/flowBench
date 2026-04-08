@@ -1,0 +1,4 @@
+manufacturer,model,type,UA_WperK,design_flow_hot_m3h,design_flow_cold_m3h,design_effectiveness
+Example,PHE-30,plate,5200,5.0,5.0,0.85
+Example,PHE-50,plate,8500,10.0,10.0,0.82
+Example,PHE-100,plate,17000,20.0,20.0,0.80

@@ -1,0 +1,7 @@
+manufacturer,model,diameter_mm,speed_rpm,flow_m3h,static_pressure_Pa,power_W
+Example,AF-200,200,2800,0,350,85
+Example,AF-200,200,2800,200,320,88
+Example,AF-200,200,2800,400,275,90
+Example,AF-200,200,2800,600,210,85
+Example,AF-200,200,2800,800,130,75
+Example,AF-200,200,2800,1000,40,60

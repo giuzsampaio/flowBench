@@ -1,0 +1,7 @@
+manufacturer,model,type,size_inches,Cv_100,Cv_75,Cv_50,Cv_25
+Example,GV-100,globe,0.5,4.6,3.4,2.1,0.8
+Example,GV-100,globe,1,11.5,8.6,5.2,1.9
+Example,GV-100,globe,2,50.2,37.1,22.5,8.3
+Example,GV-100,globe,3,112.0,83.5,50.0,18.7
+Example,GV-100,globe,4,203.0,152.0,91.0,34.0
+Example,GV-100,globe,6,460.0,345.0,207.0,77.0
