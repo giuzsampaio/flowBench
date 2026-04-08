@@ -31,6 +31,15 @@ classdef PreferencesDialog < handle
         pageSizeDropdown
         orientationDropdown
 
+        % Wizard tab widgets
+        wizardAutoOpen
+        curiositiesToggle
+        aiBackendDropdown
+        azureEndpointField
+        azureApiKeyField
+        templateFolderField
+        canvasScaleField
+
         confirmed (1,1) logical = false
     end
 
@@ -49,6 +58,7 @@ classdef PreferencesDialog < handle
             obj.buildDisplayTab();
             obj.buildGridTab();
             obj.buildPageTab();
+            obj.buildWizardTab();
 
             % --- Buttons ---
             uibutton(obj.fig, 'push', ...
@@ -162,6 +172,106 @@ classdef PreferencesDialog < handle
                 'Position', [20 y 160 22]);
         end
 
+        function buildWizardTab(obj)
+            tab = uitab(obj.tabGroup, 'Title', 'Wizard');
+            yPos = 420;
+
+            % Auto-open wizard on placement
+            uilabel(tab, 'Text', 'Open wizard on component placement:', ...
+                'Position', [20 yPos 250 22]);
+            wizAutoVal = true;
+            if ispref('FlowBench', 'wizardAutoOpen')
+                wizAutoVal = getpref('FlowBench', 'wizardAutoOpen');
+            end
+            obj.wizardAutoOpen = uicheckbox(tab, ...
+                'Text', '', 'Value', wizAutoVal, ...
+                'Position', [280 yPos 30 22]);
+            yPos = yPos - 40;
+
+            % Curiosities toggle
+            uilabel(tab, 'Text', 'Show Tasha''s Curiosities:', ...
+                'Position', [20 yPos 250 22]);
+            curVal = true;
+            if ispref('FlowBench', 'curiositiesEnabled')
+                curVal = getpref('FlowBench', 'curiositiesEnabled');
+            end
+            obj.curiositiesToggle = uicheckbox(tab, ...
+                'Text', '', 'Value', curVal, ...
+                'Position', [280 yPos 30 22]);
+            yPos = yPos - 40;
+
+            % AI Backend
+            uilabel(tab, 'Text', 'AI Backend:', ...
+                'Position', [20 yPos 250 22]);
+            backendVal = 'none';
+            if ispref('FlowBench', 'aiBackend')
+                backendVal = getpref('FlowBench', 'aiBackend');
+            end
+            obj.aiBackendDropdown = uidropdown(tab, ...
+                'Items', {'None (TF-IDF only)', 'Ollama (local)', 'Azure OpenAI'}, ...
+                'ItemsData', {'none', 'ollama', 'azure'}, ...
+                'Value', backendVal, ...
+                'Position', [280 yPos 180 22]);
+            yPos = yPos - 40;
+
+            % Azure endpoint
+            uilabel(tab, 'Text', 'Azure Endpoint URL:', ...
+                'Position', [20 yPos 250 22]);
+            azEndVal = '';
+            if ispref('FlowBench', 'azureEndpoint')
+                azEndVal = getpref('FlowBench', 'azureEndpoint');
+            end
+            obj.azureEndpointField = uieditfield(tab, 'text', ...
+                'Value', azEndVal, ...
+                'Position', [280 yPos 180 22]);
+            yPos = yPos - 40;
+
+            % Azure API Key
+            uilabel(tab, 'Text', 'Azure API Key:', ...
+                'Position', [20 yPos 250 22]);
+            azKeyVal = '';
+            if ispref('FlowBench', 'azureApiKey')
+                azKeyVal = getpref('FlowBench', 'azureApiKey');
+            end
+            obj.azureApiKeyField = uieditfield(tab, 'text', ...
+                'Value', azKeyVal, ...
+                'Position', [280 yPos 180 22]);
+            yPos = yPos - 40;
+
+            % Template folder
+            uilabel(tab, 'Text', 'Template Library Folder:', ...
+                'Position', [20 yPos 250 22]);
+            tmplVal = '';
+            if ispref('FlowBench', 'templateFolder')
+                tmplVal = getpref('FlowBench', 'templateFolder');
+            end
+            obj.templateFolderField = uieditfield(tab, 'text', ...
+                'Value', tmplVal, ...
+                'Position', [280 yPos 140 22]);
+            uibutton(tab, 'Text', '...', ...
+                'Position', [425 yPos 35 22], ...
+                'ButtonPushedFcn', @(~,~) obj.browseTemplateFolder());
+            yPos = yPos - 40;
+
+            % Canvas scale
+            uilabel(tab, 'Text', 'Canvas Scale (grid units to meters):', ...
+                'Position', [20 yPos 250 22]);
+            scaleVal = 1.0;
+            if ispref('FlowBench', 'canvasScale')
+                scaleVal = getpref('FlowBench', 'canvasScale');
+            end
+            obj.canvasScaleField = uieditfield(tab, 'numeric', ...
+                'Value', scaleVal, ...
+                'Position', [280 yPos 80 22]);
+        end
+
+        function browseTemplateFolder(obj)
+            folder = uigetdir('', 'Select Template Library Folder');
+            if folder ~= 0
+                obj.templateFolderField.Value = folder;
+            end
+        end
+
         function buildPageTab(obj)
             tab = uitab(obj.tabGroup, 'Title', 'Page');
 
@@ -203,6 +313,15 @@ classdef PreferencesDialog < handle
             prefFile = fullfile(fileparts(mfilename('fullpath')), ...
                 '..', 'preferences.mat');
             save(prefFile, 'prefs');
+
+            % Save wizard preferences
+            setpref('FlowBench', 'wizardAutoOpen', obj.wizardAutoOpen.Value);
+            setpref('FlowBench', 'curiositiesEnabled', obj.curiositiesToggle.Value);
+            setpref('FlowBench', 'aiBackend', obj.aiBackendDropdown.Value);
+            setpref('FlowBench', 'azureEndpoint', obj.azureEndpointField.Value);
+            setpref('FlowBench', 'azureApiKey', obj.azureApiKeyField.Value);
+            setpref('FlowBench', 'templateFolder', obj.templateFolderField.Value);
+            setpref('FlowBench', 'canvasScale', obj.canvasScaleField.Value);
         end
 
         function onOK(obj)
