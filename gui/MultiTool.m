@@ -94,6 +94,15 @@ classdef MultiTool < handle
                 return
             end
 
+            % Right-click context menu
+            if strcmp(button, 'alt')
+                hitID = obj.findElementAt(worldPos);
+                if ~isempty(hitID) || ~isempty(obj.canvas.selectedIDs)
+                    obj.showContextMenu(worldPos, hitID);
+                end
+                return
+            end
+
             if ~isempty(hitID)
                 % Clicked on an element
                 if modifiers.Shift
@@ -813,6 +822,148 @@ classdef MultiTool < handle
                 delete(obj.selectionRect);
                 obj.selectionRect = [];
             end
+        end
+    end
+
+    % -----------------------------------------------------------------
+    %  Private: Context Menu
+    % -----------------------------------------------------------------
+    methods (Access = private)
+        function showContextMenu(obj, worldPos, hitID)
+            fig = ancestor(obj.canvas.ax, 'figure');
+
+            % Build menu items
+            menuItems = {};
+
+            if ~isempty(hitID)
+                menuItems{end+1} = struct('text', 'Properties...', ...
+                    'callback', @(~,~) obj.openPropertyDialog(hitID));
+            end
+
+            if numel(obj.canvas.selectedIDs) > 0
+                menuItems{end+1} = struct('text', 'Save as Template...', ...
+                    'callback', @(~,~) obj.saveSelectionAsTemplate());
+            end
+
+            if ~isempty(hitID)
+                menuItems{end+1} = struct('text', 'Save to Component Advisor...', ...
+                    'callback', @(~,~) obj.saveToAdvisor(hitID));
+            end
+
+            menuItems{end+1} = struct('text', 'Delete Selected', ...
+                'callback', @(~,~) obj.canvas.deleteSelected());
+
+            % Create context menu
+            cm = uicontextmenu(fig);
+            for k = 1:numel(menuItems)
+                uimenu(cm, 'Text', menuItems{k}.text, ...
+                    'MenuSelectedFcn', menuItems{k}.callback);
+            end
+
+            % Show at current position
+            cm.ContextMenuOpeningFcn = @(~,~) [];
+            obj.canvas.ax.ContextMenu = cm;
+        end
+
+        function saveSelectionAsTemplate(obj)
+            net = obj.canvas.network;
+            selectedIDs = obj.canvas.selectedIDs;
+
+            % Separate into node IDs and link IDs
+            nodeIDs = {};
+            linkIDs = {};
+            for k = 1:numel(selectedIDs)
+                sid = char(selectedIDs(k));
+                if net.nodes.isKey(sid)
+                    nodeIDs{end+1} = sid; %#ok<AGROW>
+                elseif net.links.isKey(sid)
+                    linkIDs{end+1} = sid; %#ok<AGROW>
+                end
+            end
+
+            % Also include links connecting selected nodes
+            allLinkIDs = net.getLinkIDs();
+            nodeSet = containers.Map(nodeIDs, ones(1, numel(nodeIDs)));
+            for k = 1:numel(allLinkIDs)
+                lnk = net.getLink(allLinkIDs{k});
+                if lnk.isConnected && nodeSet.isKey(lnk.fromNodeID) && nodeSet.isKey(lnk.toNodeID)
+                    if ~any(strcmp(linkIDs, allLinkIDs{k}))
+                        linkIDs{end+1} = allLinkIDs{k}; %#ok<AGROW>
+                    end
+                end
+            end
+
+            if isempty(nodeIDs)
+                return
+            end
+
+            % Prompt for metadata
+            answer = inputdlg({'Template Name:', 'Description:', 'Category:'}, ...
+                'Save as Template', 1, {'', '', 'Custom'});
+            if isempty(answer) || isempty(answer{1})
+                return
+            end
+
+            meta = struct('name', answer{1}, 'description', answer{2}, ...
+                'author', '', 'category', answer{3});
+
+            % Boundary nodes become interface ports
+            interfaceNodeIDs = {};
+            for k = 1:numel(nodeIDs)
+                node = net.getNode(nodeIDs{k});
+                if node.isBoundary
+                    interfaceNodeIDs{end+1} = nodeIDs{k}; %#ok<AGROW>
+                end
+            end
+
+            tm = TemplateManager();
+            tm.saveTemplate(net, nodeIDs, linkIDs, interfaceNodeIDs, meta);
+        end
+
+        function saveToAdvisor(obj, elementID)
+            net = obj.canvas.network;
+
+            comp = [];
+            try
+                lnk = net.getLink(elementID);
+                comp = lnk.component;
+            catch
+                try
+                    node = net.getNode(elementID);
+                    for j = 1:numel(node.connectedLinkIDs)
+                        l = net.getLink(char(node.connectedLinkIDs(j)));
+                        if ~isempty(l.component)
+                            comp = l.component;
+                            break
+                        end
+                    end
+                catch
+                end
+            end
+
+            if isempty(comp)
+                return
+            end
+
+            answer = inputdlg({'Keywords (comma-separated):', 'Description:', 'Notes:'}, ...
+                'Save to Component Advisor', 1, ...
+                {'', comp.type, ''});
+            if isempty(answer) || isempty(answer{1})
+                return
+            end
+
+            keywords = strtrim(strsplit(answer{1}, ','));
+
+            entry.keywords    = keywords;
+            entry.component   = comp.type;
+            entry.presets     = comp.geometry;
+            entry.description = answer{2};
+            entry.notes       = answer{3};
+            entry.category    = comp.category;
+
+            advisor = ComponentAdvisor();
+            advisor.addEntry(entry);
+            advisor.saveToFile();
         end
     end
 end
