@@ -774,6 +774,13 @@ classdef NetworkCanvas < handle
             gs = obj.gridSpacing;
             position = round(position / gs) * gs;
 
+            % Handle template placement
+            if startsWith(componentType, 'TMPL:')
+                templateName = extractAfter(componentType, 'TMPL:');
+                obj.placeTemplate(templateName, position);
+                return
+            end
+
             % Create the node
             node = FlowNode(componentType);
             node.position = position;
@@ -825,6 +832,67 @@ classdef NetworkCanvas < handle
                 catch
                     % Wizard not available; skip silently
                 end
+            end
+
+            obj.refresh();
+        end
+
+        function placeTemplate(obj, templateName, position)
+            % placeTemplate  Place a template sub-network at the given position.
+
+            tm = TemplateManager();
+            templates = tm.listTemplates();
+            filename = '';
+            for k = 1:numel(templates)
+                if strcmp(templates{k}.name, templateName)
+                    filename = templates{k}.filename;
+                    break
+                end
+            end
+            if isempty(filename)
+                return
+            end
+
+            tmplData = tm.loadTemplate(filename);
+            net = obj.network;
+
+            % Compute offset from first node to target position
+            firstNodePos = [0 0];
+            if ~isempty(tmplData.nodes)
+                firstNodePos = tmplData.nodes{1}.position;
+            end
+            offset = position - firstNodePos;
+
+            % ID remapping
+            oldToNewNode = containers.Map();
+
+            % Create nodes with new IDs
+            for k = 1:numel(tmplData.nodes)
+                ns = tmplData.nodes{k};
+                node = FlowNode(ns.name);
+                oldToNewNode(ns.id) = node.id;
+                node.position = ns.position + offset;
+                if isfield(ns, 'isBoundary'), node.isBoundary = ns.isBoundary; end
+                if isfield(ns, 'boundaryP'), node.boundaryP = ns.boundaryP; end
+                if isfield(ns, 'boundaryT'), node.boundaryT = ns.boundaryT; end
+                net.addNode(node);
+            end
+
+            % Create links with remapped node IDs
+            for k = 1:numel(tmplData.links)
+                ls = tmplData.links{k};
+                lnk = FlowLink.fromStruct(ls);
+                % Generate new ID
+                newLnk = StandardLink();
+                lnk.id = newLnk.id;
+
+                if ~isempty(ls.nodeFromID) && oldToNewNode.isKey(ls.nodeFromID)
+                    lnk.nodeFromID = oldToNewNode(ls.nodeFromID);
+                end
+                if ~isempty(ls.nodeToID) && oldToNewNode.isKey(ls.nodeToID)
+                    lnk.nodeToID = oldToNewNode(ls.nodeToID);
+                end
+                net.addLink(lnk);
             end
 
             obj.refresh();
