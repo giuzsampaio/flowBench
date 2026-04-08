@@ -1,0 +1,330 @@
+[
+  {
+    "keywords": ["90 degree elbow", "90 elbow", "90° elbow", "long radius elbow", "LR elbow", "90 bend"],
+    "component": "Bend",
+    "presets": {"angle": 90, "bendType": "smooth", "rOverD": 1.5},
+    "description": "Standard long-radius 90° pipe bend (r/D = 1.5)",
+    "notes": "For short-radius use r/D = 1.0. For mitre bends, select 'mitre' type.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["45 degree elbow", "45 elbow", "45° elbow", "45 bend"],
+    "component": "Bend",
+    "presets": {"angle": 45, "bendType": "smooth", "rOverD": 1.5},
+    "description": "Standard 45° pipe bend (r/D = 1.5)",
+    "notes": "",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["short radius elbow", "SR elbow", "short radius 90", "SR 90"],
+    "component": "Bend",
+    "presets": {"angle": 90, "bendType": "smooth", "rOverD": 1.0},
+    "description": "Short-radius 90° elbow (r/D = 1.0)",
+    "notes": "Higher pressure drop than long-radius.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["mitre bend", "mitre elbow", "miter bend", "welded mitre"],
+    "component": "Bend",
+    "presets": {"angle": 90, "bendType": "mitre"},
+    "description": "90° mitre bend (welded segments)",
+    "notes": "Higher loss than smooth bends. Common in large-diameter piping.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["gate valve", "gate"],
+    "component": "Valve",
+    "presets": {"valveType": "gate"},
+    "description": "Gate valve — full-bore, low-loss when fully open",
+    "notes": "Not suitable for throttling. Use globe valve for flow control.",
+    "category": "Valves"
+  },
+  {
+    "keywords": ["globe valve", "globe", "throttling valve", "control valve"],
+    "component": "Valve",
+    "presets": {"valveType": "globe"},
+    "description": "Globe valve — good for throttling and flow control",
+    "notes": "Higher pressure drop than gate valve when fully open.",
+    "category": "Valves"
+  },
+  {
+    "keywords": ["ball valve", "ball"],
+    "component": "Valve",
+    "presets": {"valveType": "ball"},
+    "description": "Ball valve — quarter-turn, low torque, tight shutoff",
+    "notes": "Full-bore versions have very low pressure drop.",
+    "category": "Valves"
+  },
+  {
+    "keywords": ["butterfly valve", "butterfly"],
+    "component": "Valve",
+    "presets": {"valveType": "butterfly"},
+    "description": "Butterfly valve — compact, lightweight, moderate throttling",
+    "notes": "Common in large-diameter piping and HVAC.",
+    "category": "Valves"
+  },
+  {
+    "keywords": ["check valve", "non-return valve", "NRV", "swing check", "lift check"],
+    "component": "Valve",
+    "presets": {"valveType": "check"},
+    "description": "Check valve — prevents reverse flow",
+    "notes": "Swing type for horizontal lines, lift type for vertical.",
+    "category": "Valves"
+  },
+  {
+    "keywords": ["needle valve", "needle", "fine control valve"],
+    "component": "Valve",
+    "presets": {"valveType": "needle"},
+    "description": "Needle valve — precise flow control, small flows",
+    "notes": "Typically used for instrument lines and sampling.",
+    "category": "Valves"
+  },
+  {
+    "keywords": ["relief valve", "safety valve", "PRV", "pressure relief", "PSV"],
+    "component": "Valve",
+    "presets": {"valveType": "relief"},
+    "description": "Pressure relief valve — opens at set pressure",
+    "notes": "Set pressure must be configured. Spring-loaded by default.",
+    "category": "Valves"
+  },
+  {
+    "keywords": ["orifice plate", "orifice", "restriction orifice", "RO"],
+    "component": "Orifice",
+    "presets": {"type": "concentric"},
+    "description": "Concentric orifice plate — flow measurement or restriction",
+    "notes": "Set beta ratio (d/D) for correct discharge coefficient.",
+    "category": "Flow measurement"
+  },
+  {
+    "keywords": ["venturi", "venturi meter", "venturi tube"],
+    "component": "Orifice",
+    "presets": {"type": "venturi", "dischargeCoeff": 0.98},
+    "description": "Venturi meter — low-loss flow measurement",
+    "notes": "Higher cost than orifice, but much lower permanent pressure loss.",
+    "category": "Flow measurement"
+  },
+  {
+    "keywords": ["reducer", "concentric reducer", "pipe reducer", "contraction"],
+    "component": "AreaChange",
+    "presets": {"type": "gradual", "halfAngle": 7},
+    "description": "Concentric reducer — gradual area decrease",
+    "notes": "Half-angle of 7° is typical. Abrupt contraction has higher loss.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["expander", "expansion", "pipe expander", "diffuser", "enlargement"],
+    "component": "AreaChange",
+    "presets": {"type": "gradual", "halfAngle": 7},
+    "description": "Gradual expansion / diffuser",
+    "notes": "Abrupt expansion has significantly higher loss than gradual.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["abrupt contraction", "sudden contraction", "sharp contraction"],
+    "component": "AreaChange",
+    "presets": {"type": "abrupt"},
+    "description": "Abrupt (sharp-edged) contraction",
+    "notes": "Use gradual reducer if space permits for lower loss.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["abrupt expansion", "sudden expansion", "sharp expansion"],
+    "component": "AreaChange",
+    "presets": {"type": "abrupt"},
+    "description": "Abrupt (sudden) expansion — Borda-Carnot loss",
+    "notes": "Loss proportional to (1 - A1/A2)^2.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["tee", "tee junction", "branch tee", "pipe tee"],
+    "component": "Tee",
+    "presets": {"flowConfig": "diverging"},
+    "description": "Pipe tee — 90° branch junction",
+    "notes": "Set flow config: 'diverging' (split) or 'converging' (merge).",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["cross", "cross junction", "4-way", "four way"],
+    "component": "Cross",
+    "presets": {},
+    "description": "4-port cross junction",
+    "notes": "Less common than tees. Used in header systems.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["wye", "Y junction", "Y fitting", "lateral", "45 degree branch"],
+    "component": "WyeSymmetric",
+    "presets": {},
+    "description": "Symmetric Y-junction (equal branch angles)",
+    "notes": "Lower loss than a 90° tee for branch flow.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["centrifugal pump", "pump", "process pump"],
+    "component": "Pump",
+    "presets": {"pumpType": "centrifugal"},
+    "description": "Centrifugal pump — most common process pump",
+    "notes": "Import pump curve from manufacturer catalog for accurate modeling.",
+    "category": "Rotating equipment"
+  },
+  {
+    "keywords": ["positive displacement pump", "PD pump", "gear pump", "screw pump", "reciprocating pump"],
+    "component": "Pump",
+    "presets": {"pumpType": "PD"},
+    "description": "Positive displacement pump — constant flow, variable head",
+    "notes": "Flow nearly independent of system pressure.",
+    "category": "Rotating equipment"
+  },
+  {
+    "keywords": ["axial fan", "fan", "tube axial", "vane axial"],
+    "component": "Fan",
+    "presets": {"fanType": "axial"},
+    "description": "Axial fan — air/gas mover",
+    "notes": "Import fan curve for accurate operating point prediction.",
+    "category": "Rotating equipment"
+  },
+  {
+    "keywords": ["centrifugal fan", "blower", "radial fan", "centrifugal blower"],
+    "component": "Fan",
+    "presets": {"fanType": "centrifugal"},
+    "description": "Centrifugal fan/blower — higher pressure than axial",
+    "notes": "Used when system resistance is high.",
+    "category": "Rotating equipment"
+  },
+  {
+    "keywords": ["vacuum pump", "suction pump", "vacuum source"],
+    "component": "VacuumPump",
+    "presets": {},
+    "description": "Vacuum pump — creates sub-atmospheric suction",
+    "notes": "Set capacity curve for accurate modeling.",
+    "category": "Rotating equipment"
+  },
+  {
+    "keywords": ["shell and tube", "shell and tube heat exchanger", "STHE", "tube bundle"],
+    "component": "HeatExchanger",
+    "presets": {"hxType": "shellAndTube"},
+    "description": "Shell-and-tube heat exchanger",
+    "notes": "Most common industrial HX. Set UA or effectiveness.",
+    "category": "Heat transfer"
+  },
+  {
+    "keywords": ["plate heat exchanger", "plate HX", "PHE", "gasketed plate"],
+    "component": "HeatExchanger",
+    "presets": {"hxType": "plate"},
+    "description": "Plate heat exchanger — compact, high effectiveness",
+    "notes": "Higher pressure drop than shell-and-tube at same duty.",
+    "category": "Heat transfer"
+  },
+  {
+    "keywords": ["finned tube", "finned coil", "air cooler", "cooling coil"],
+    "component": "HeatExchanger",
+    "presets": {"hxType": "crossflow"},
+    "description": "Finned-tube / air-cooled heat exchanger",
+    "notes": "Cross-flow configuration typical for air-side.",
+    "category": "Heat transfer"
+  },
+  {
+    "keywords": ["heat sink", "finned heat sink", "extruded heat sink"],
+    "component": "HeatSink",
+    "presets": {},
+    "description": "Finned heat sink for electronics cooling",
+    "notes": "Set fin geometry and base dimensions.",
+    "category": "Heat transfer"
+  },
+  {
+    "keywords": ["cold plate", "liquid cold plate", "microchannel cold plate"],
+    "component": "ColdPlate",
+    "presets": {},
+    "description": "Liquid cold plate for electronics cooling",
+    "notes": "Set channel geometry for accurate pressure drop.",
+    "category": "Heat transfer"
+  },
+  {
+    "keywords": ["Y strainer", "strainer", "Y-strainer", "pipeline strainer"],
+    "component": "Screen",
+    "presets": {"screenType": "woven"},
+    "description": "Y-strainer / pipeline strainer",
+    "notes": "Set mesh size for pressure drop calculation.",
+    "category": "Filters/strainers"
+  },
+  {
+    "keywords": ["filter", "inline filter", "cartridge filter", "basket filter"],
+    "component": "Filter",
+    "presets": {},
+    "description": "Inline filter (cartridge or basket type)",
+    "notes": "Set clean and dirty pressure drop values.",
+    "category": "Filters/strainers"
+  },
+  {
+    "keywords": ["inlet", "pipe inlet", "pipe entrance", "tank outlet nozzle"],
+    "component": "Inlet",
+    "presets": {"inletType": "straight"},
+    "description": "Pipe entrance from tank/plenum — straight entry",
+    "notes": "Bellmouth inlet has much lower loss.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["bellmouth", "bellmouth inlet", "radiused inlet", "bell mouth"],
+    "component": "Inlet",
+    "presets": {"inletType": "bellmouth"},
+    "description": "Bellmouth (radiused) pipe entrance — low loss",
+    "notes": "Set bellmouth radius for exact K-factor.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["exhaust", "pipe exit", "pipe exhaust", "discharge", "outlet"],
+    "component": "Exhaust",
+    "presets": {},
+    "description": "Pipe exit / exhaust to atmosphere or tank",
+    "notes": "Exit loss K ≈ 1.0 for abrupt discharge.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["nozzle", "converging nozzle", "flow nozzle"],
+    "component": "Nozzle",
+    "presets": {},
+    "description": "Converging nozzle — accelerates flow, may choke",
+    "notes": "FlowBench detects choking automatically.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["pressure boundary", "reservoir", "tank", "fixed pressure", "atmosphere", "ambient"],
+    "component": "BoundaryNode",
+    "presets": {},
+    "description": "Fixed-pressure boundary (tank, reservoir, atmosphere)",
+    "notes": "Set boundary pressure and temperature. Default is 1 atm, 20°C.",
+    "category": "Boundaries"
+  },
+  {
+    "keywords": ["generic resistance", "K factor", "loss coefficient", "minor loss"],
+    "component": "GenericResistance",
+    "presets": {},
+    "description": "Generic resistance element with user-specified K-factor",
+    "notes": "Use when no specific component type matches your geometry.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["coil", "helical coil", "spiral pipe", "pipe coil"],
+    "component": "Coil",
+    "presets": {},
+    "description": "Helical coil — added friction from curvature",
+    "notes": "Set coil diameter and number of turns.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["quick disconnect", "quick connect", "QD", "QC", "coupling"],
+    "component": "QuickDisconnect",
+    "presets": {},
+    "description": "Quick-disconnect coupling",
+    "notes": "Adds resistance even when connected.",
+    "category": "Pipe fittings"
+  },
+  {
+    "keywords": ["straight pipe", "pipe run", "pipe segment", "pipe length"],
+    "component": "GenericResistance",
+    "presets": {"K": 0},
+    "description": "Straight pipe segment (friction only, no minor losses)",
+    "notes": "Set pipe length, diameter, and roughness. Use Quick Pipe Run tool for fastest placement.",
+    "category": "Pipe fittings"
+  }
+]
