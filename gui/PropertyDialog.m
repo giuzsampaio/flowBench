@@ -90,10 +90,36 @@ classdef PropertyDialog < handle
                 'Text', 'Use Default', ...
                 'Position', [390 15 90 30], ...
                 'ButtonPushedFcn', @(~,~) obj.loadDefaults());
+
+            % Wizard button - opens ComponentWizard for this component
+            uibutton(obj.fig, 'push', ...
+                'Text', 'Wizard...', ...
+                'Position', [10 50 80 30], ...
+                'ButtonPushedFcn', @(~,~) obj.openWizard());
         end
     end
 
     methods (Access = private)
+        function openWizard(obj)
+            % openWizard  Open ComponentWizard for this component.
+            net = obj.network;
+            linkIDs = net.getLinkIDs();
+            targetLink = [];
+            for k = 1:numel(linkIDs)
+                lnk = net.getLink(linkIDs{k});
+                if ~isempty(lnk.component) && lnk.component == obj.component
+                    targetLink = lnk;
+                    break
+                end
+            end
+            if isempty(targetLink)
+                return
+            end
+            delete(obj.fig);
+            wizard = ComponentWizard(obj.component, targetLink, net);
+            uiwait(wizard.fig);
+        end
+
         % =============================================================
         %  General Tab
         % =============================================================

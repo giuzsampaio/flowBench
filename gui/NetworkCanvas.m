@@ -817,6 +817,16 @@ classdef NetworkCanvas < handle
                 app.undoManager.execute(cmd);
             end
 
+            % Open Component Wizard if a component was created
+            if exist('lnk', 'var') && ~isempty(lnk) && ~isempty(lnk.component)
+                try
+                    wizard = ComponentWizard(lnk.component, lnk, net);
+                    uiwait(wizard.fig);
+                catch
+                    % Wizard not available; skip silently
+                end
+            end
+
             obj.refresh();
         end
 
