@@ -67,6 +67,11 @@ classdef SteadySolver < handle
             net  = obj.network;
             fluid = net.fluid;
 
+            if isempty(fluid)
+                error('SteadySolver:NoFluid', ...
+                    'Network has no fluid defined. Set net.fluid = FluidDatabase.get(''Air'') or another fluid.');
+            end
+
             nodeIDs = net.getNodeIDs();
             allLinkIDs = net.getLinkIDs();
 

@@ -916,7 +916,11 @@ classdef MultiTool < handle
                 end
             end
 
-            tm = TemplateManager();
+            if ispref('FlowBench', 'templateFolder')
+                tm = TemplateManager(getpref('FlowBench', 'templateFolder'));
+            else
+                tm = TemplateManager();
+            end
             tm.saveTemplate(net, nodeIDs, linkIDs, interfaceNodeIDs, meta);
         end
 

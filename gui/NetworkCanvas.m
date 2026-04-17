@@ -845,7 +845,11 @@ classdef NetworkCanvas < handle
         function placeTemplate(obj, templateName, position)
             % placeTemplate  Place a template sub-network at the given position.
 
-            tm = TemplateManager();
+            if ispref('FlowBench', 'templateFolder')
+                tm = TemplateManager(getpref('FlowBench', 'templateFolder'));
+            else
+                tm = TemplateManager();
+            end
             templates = tm.listTemplates();
             filename = '';
             for k = 1:numel(templates)

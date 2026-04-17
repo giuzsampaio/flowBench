@@ -56,7 +56,11 @@ classdef ComponentToolbox < handle
                 'Units', 'pixels');
 
             % Load templates
-            tm = TemplateManager();
+            if ispref('FlowBench', 'templateFolder')
+                tm = TemplateManager(getpref('FlowBench', 'templateFolder'));
+            else
+                tm = TemplateManager();
+            end
             templateList = tm.listTemplates();
             templateTypes = {};
             for k = 1:numel(templateList)
